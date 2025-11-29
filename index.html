@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Glizzy Shaboing Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      color: #0f172a;
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 24px 20px 28px;
+      max-width: 700px;
+      width: 95%;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.55);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    #subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    #progress {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    #question-text {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    #options-form {
+      margin-bottom: 14px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s, transform 0.08s;
+      font-size: 0.98rem;
+    }
+
+    .option-label:hover {
+      background: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .option-label input {
+      margin-top: 3px;
+    }
+
+    .option-label.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .option-label.incorrect {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    #feedback {
+      min-height: 22px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    #feedback.correct {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    #feedback.incorrect {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s, transform 0.08s, box-shadow 0.16s;
+    }
+
+    #submit-btn {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    #submit-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    #next-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #next-btn:hover {
+      background: #d1d5db;
+      transform: translateY(-1px);
+    }
+
+    #result-screen {
+      text-align: left;
+    }
+
+    #result-screen h2 {
+      margin-top: 0;
+      margin-bottom: 4px;
+    }
+
+    #score-summary {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    #missed-list {
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .missed-item {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      font-size: 0.9rem;
+    }
+
+    .missed-item strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    #restart-btn {
+      margin-top: 14px;
+      background: #22c55e;
+      color: white;
+      box-shadow: 0 8px 16px rgba(34, 197, 94, 0.3);
+      width: 100%;
+    }
+
+    #restart-btn:hover {
+      background: #16a34a;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 18px 14px 22px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      #question-text {
+        font-size: 0.98rem;
+      }
+
+      .option-label {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Glizzy Shaboing Test</h1>
+    <div id="subtitle">Procedural Justice, Communication & Cultural Competence</div>
+
+    <!-- Quiz screen -->
+    <div id="quiz-card">
+      <div id="progress"></div>
+      <div id="question-text"></div>
+      <form id="options-form"></form>
+      <div id="feedback"></div>
+      <div class="btn-row">
+        <button id="submit-btn" type="button">Submit Answer</button>
+        <button id="next-btn" type="button" style="display: none;">Next Question</button>
+      </div>
+    </div>
+
+    <!-- Result screen -->
+    <div id="result-screen" style="display: none;">
+      <h2>Results</h2>
+      <div id="score-summary"></div>
+      <div id="missed-title" style="font-weight:600; margin: 8px 0 6px;"></div>
+      <div id="missed-list"></div>
+      <button id="restart-btn" type="button">Retake Glizzy Shaboing Test</button>
+    </div>
+  </div>
+
+  <script>
+    const letterMap = ["a", "b", "c", "d"];
+
+    const questions = [
+      {
+        question: "1. Communication is best defined as:",
+        options: [
+          "a) Talking continuously",
+          "b) Transfer of ideas/thoughts from one source to another",
+          "c) Writing reports only",
+          "d) Using hand signals"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "2. The anatomy of communication involves:",
+        options: [
+          "a) Sender and receiver",
+          "b) Sender only",
+          "c) Receiver only",
+          "d) Noise and feedback only"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "3. The physical dimension of communication refers to:",
+        options: [
+          "a) Emotional state",
+          "b) Timing of events",
+          "c) The setting/environment where communication occurs",
+          "d) Personality traits"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "4. Which is considered a barrier to communication:",
+        options: [
+          "a) Respect",
+          "b) Gender",
+          "c) Courtesy",
+          "d) Voice"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "5. Trauma-informed communication with survivors should:",
+        options: [
+          "a) Be authoritative",
+          "b) Be respectful and provide a positive experience",
+          "c) Avoid asking questions",
+          "d) Be rushed"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "6. Noise in communication includes:",
+        options: [
+          "a) Only loud sounds",
+          "b) Internal psychological biases and prejudices",
+          "c) Only technical equipment problems",
+          "d) Only interruptions by other people"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "7. Tactics to overcome communication barriers include:",
+        options: [
+          "a) Assuming the other person understands",
+          "b) Preparing, clarifying, and using proper vocabulary",
+          "c) Ignoring body language",
+          "d) Using complex jargon"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "8. Nonverbal body movements like tapping fingers typically indicate:",
+        options: [
+          "a) Happiness",
+          "b) Anxiety or nervousness",
+          "c) Relaxation",
+          "d) Authority"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "9. Proxemics is the study of:",
+        options: [
+          "a) Verbal communication",
+          "b) Use of space and distance",
+          "c) Psychological bias",
+          "d) Noise interference"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "10. Social distance is approximately:",
+        options: [
+          "a) 0–1 feet",
+          "b) 1–4 feet",
+          "c) 4–12 feet",
+          "d) 12+ feet"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "11. Chronemics refers to:",
+        options: [
+          "a) Facial expressions",
+          "b) Body language",
+          "c) Use of time in communication",
+          "d) Voice tone"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "12. Illustrators in kinesics are:",
+        options: [
+          "a) Gestures with direct meaning",
+          "b) Nervous habits",
+          "c) Movements that accompany speech",
+          "d) Backing up while talking"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "13. Emblems in kinesics are:",
+        options: [
+          "a) Movements accompanying speech",
+          "b) Nervous habits",
+          "c) Gestures with direct meaning, like “come here” with a finger",
+          "d) Facial reactions to emotions"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "14. Adaptors are:",
+        options: [
+          "a) Nervous habits or ticks",
+          "b) Gestures that accompany speech",
+          "c) Facial expressions of happiness",
+          "d) Hand signals to stop conversation"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "15. The first stage of listening is:",
+        options: [
+          "a) Responding",
+          "b) Sensing",
+          "c) Interpreting",
+          "d) Evaluating"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "16. Meaningful feedback should be:",
+        options: [
+          "a) Immediate, honest, clear, and culturally aware",
+          "b) Delayed and general",
+          "c) Focused on criticizing the speaker",
+          "d) Ignored if negative"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "17. Encoding is:",
+        options: [
+          "a) Converting thoughts into spoken words or messages",
+          "b) Ignoring the speaker",
+          "c) Misinterpreting a message",
+          "d) Physical gestures only"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "18. Decoding is:",
+        options: [
+          "a) Sending a message",
+          "b) Ignoring cultural norms",
+          "c) Converting packaged information back into mental concepts",
+          "d) Using body language"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "19. Cultural competence requires:",
+        options: [
+          "a) Ignoring other cultures",
+          "b) Awareness, attitude, knowledge, and cross-cultural skills",
+          "c) Only knowledge of laws",
+          "d) Prejudiced opinions"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "20. Proactive policing focuses on:",
+        options: [
+          "a) Waiting for crimes to occur",
+          "b) Preventing crime before it occurs",
+          "c) Enforcing only traffic laws",
+          "d) Filing reports"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "21. Ethnocentrism is:",
+        options: [
+          "a) Respecting all cultures equally",
+          "b) Belief that one’s own culture is superior",
+          "c) Neutral policing",
+          "d) Procedural justice"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "22. External dimensions of diversity include:",
+        options: [
+          "a) Genetics",
+          "b) Career, friendships, and experiences",
+          "c) Personality",
+          "d) Eye color"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "23. Procedural justice is primarily:",
+        options: [
+          "a) A new complicated program",
+          "b) A strategy to treat citizens fairly and respectfully",
+          "c) Avoiding all use of force",
+          "d) Ignoring public complaints"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "24. The four foundational principles of procedural justice are:",
+        options: [
+          "a) Voice, neutrality, respect, trustworthiness",
+          "b) Law, order, authority, fairness",
+          "c) Courtesy, honesty, communication, patience",
+          "d) Force, authority, discipline, compliance"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "25. Why do people obey the law?",
+        options: [
+          "a) Fear only",
+          "b) Habit only",
+          "c) Because it is the right thing to do",
+          "d) Peer pressure"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "26. In procedural justice, assessment =",
+        options: [
+          "a) Outcome only",
+          "b) Process only",
+          "c) Outcome + Process",
+          "d) Personal opinion only"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "27. Deposits in the “community bank account” include:",
+        options: [
+          "a) Disrespect, ignoring people",
+          "b) Courtesy, honesty, respect",
+          "c) Complaints and investigations",
+          "d) Cynicism and apathy"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "28. The erosion process of a police officer often leads to:",
+        options: [
+          "a) Idealism → Realism → Cynicism",
+          "b) Cynicism → Idealism → Realism",
+          "c) Happiness → Anger → Depression",
+          "d) Stress-free work"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "29. Legal cynicism is:",
+        options: [
+          "a) Respecting the law",
+          "b) Perceiving the law as illegitimate and unresponsive",
+          "c) Neutral policing",
+          "d) Procedural justice"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "30. Apathy is defined as:",
+        options: [
+          "a) Enthusiasm",
+          "b) Lack of interest, unconcerned, indifferent",
+          "c) Respectfulness",
+          "d) Procedural fairness"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "31. Effective communication by officers reduces:",
+        options: [
+          "a) Civil rights violations, complaints, and liability",
+          "b) Community trust",
+          "c) Officer safety",
+          "d) Procedural justice"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "32. Four strategies of procedural justice include:",
+        options: [
+          "a) Humanize experience, explain actions, provide reasons, create opportunities to be heard",
+          "b) Ignore citizens, enforce rules harshly, intimidate, use force",
+          "c) Only enforce laws, avoid conversation, document, report",
+          "d) Observe only, take notes, act later, leave"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "33. The golden rule is:",
+        options: [
+          "a) Treat others better than yourself",
+          "b) Treat others the way we want to be treated",
+          "c) Follow only laws",
+          "d) Use force when needed"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "34. Lawfulness refers to:",
+        options: [
+          "a) Using force as needed",
+          "b) Abiding by rules and constitutional laws",
+          "c) Ignoring citizen complaints",
+          "d) Procedural justice only"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "35. The main reason procedural justice works (Dr. Tyler) is:",
+        options: [
+          "a) Officer uses force",
+          "b) Officer is biased",
+          "c) Officer makes unbiased decisions and treats citizens respectfully",
+          "d) Officer ignores citizens"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "36. Nonverbal communication is:",
+        options: [
+          "a) Less important than verbal communication",
+          "b) More important than verbal communication",
+          "c) Only gestures",
+          "d) Not used in policing"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "37. Social distance in proxemics is:",
+        options: [
+          "a) 1–4 feet",
+          "b) 4–12 feet",
+          "c) 12–25 feet",
+          "d) Touch only"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "38. Officers perceived as fair are:",
+        options: [
+          "a) More likely to face verbal attacks",
+          "b) Less likely to face verbal and physical attacks",
+          "c) Always ignored",
+          "d) Required to use force"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "39. Adaptors in kinesics include:",
+        options: [
+          "a) Nodding while speaking",
+          "b) Leg shaking, nervous ticks",
+          "c) Waving to greet someone",
+          "d) Smiling"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "40. Cultural competence begins with:",
+        options: [
+          "a) Following orders blindly",
+          "b) Honest desire not to let biases interfere",
+          "c) Ignoring personal assumptions",
+          "d) Using force to maintain control"
+        ],
+        correctIndex: 1
+      }
+    ];
+
+    const totalQuestions = questions.length;
+
+    const progressEl = document.getElementById("progress");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsFormEl = document.getElementById("options-form");
+    const feedbackEl = document.getElementById("feedback");
+    const submitBtn = document.getElementById("submit-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const quizCardEl = document.getElementById("quiz-card");
+    const resultScreenEl = document.getElementById("result-screen");
+    const scoreSummaryEl = document.getElementById("score-summary");
+    const missedListEl = document.getElementById("missed-list");
+    const missedTitleEl = document.getElementById("missed-title");
+    const restartBtn = document.getElementById("restart-btn");
+
+    let currentIndex = 0;
+    let score = 0;
+    let userAnswers = []; // { questionIndex, selectedIndex, correctIndex }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+
+      progressEl.textContent = `Question ${currentIndex + 1} of ${totalQuestions}`;
+      questionTextEl.textContent = q.question;
+
+      optionsFormEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "";
+      submitBtn.style.display = "inline-block";
+      nextBtn.style.display = "none";
+      nextBtn.textContent = currentIndex === totalQuestions - 1 ? "See Results" : "Next Question";
+
+      q.options.forEach((opt, idx) => {
+        const label = document.createElement("label");
+        label.className = "option-label";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "option";
+        input.value = idx;
+        label.appendChild(input);
+
+        const span = document.createElement("span");
+        span.textContent = opt;
+        label.appendChild(span);
+
+        optionsFormEl.appendChild(label);
+      });
+    }
+
+    function handleSubmit() {
+      const selectedInput = optionsFormEl.querySelector('input[name="option"]:checked');
+      if (!selectedInput) {
+        alert("Please select an answer before submitting.");
+        return;
+      }
+
+      const selectedIndex = parseInt(selectedInput.value, 10);
+      const q = questions[currentIndex];
+      const correctIndex = q.correctIndex;
+      const optionLabels = optionsFormEl.querySelectorAll(".option-label");
+
+      // Disable further changes
+      optionsFormEl.querySelectorAll("input[name='option']").forEach(inp => {
+        inp.disabled = true;
+      });
+
+      // Mark correct / incorrect visually
+      optionLabels.forEach((label, idx) => {
+        label.classList.remove("correct", "incorrect");
+        if (idx === correctIndex) {
+          label.classList.add("correct");
+        }
+        if (idx === selectedIndex && idx !== correctIndex) {
+          label.classList.add("incorrect");
+        }
+      });
+
+      const correctLetter = letterMap[correctIndex];
+      const correctText = q.options[correctIndex];
+
+      if (selectedIndex === correctIndex) {
+        score++;
+        feedbackEl.textContent = `Correct! ✅ (${correctText})`;
+        feedbackEl.className = "correct";
+      } else {
+        const chosenLetter = letterMap[selectedIndex];
+        feedbackEl.textContent = `Incorrect. You chose ${chosenLetter}). Correct answer is ${correctLetter}) → ${correctText}`;
+        feedbackEl.className = "incorrect";
+      }
+
+      userAnswers[currentIndex] = {
+        questionIndex: currentIndex,
+        selectedIndex,
+        correctIndex
+      };
+
+      submitBtn.style.display = "none";
+      nextBtn.style.display = "inline-block";
+    }
+
+    function showResults() {
+      quizCardEl.style.display = "none";
+      resultScreenEl.style.display = "block";
+
+      const percent = Math.round((score / totalQuestions) * 100);
+      scoreSummaryEl.textContent = `You scored ${score} out of ${totalQuestions} (${percent}%).`;
+
+      const missed = userAnswers.filter(
+        (ans, idx) => ans && ans.selectedIndex !== ans.correctIndex
+      );
+
+      missedListEl.innerHTML = "";
+
+      if (missed.length === 0) {
+        missedTitleEl.textContent = "🔥 Perfect! You didn't miss any questions.";
+      } else {
+        missedTitleEl.textContent = `You missed ${missed.length} question(s):`;
+        missed.forEach(entry => {
+          const q = questions[entry.questionIndex];
+          const div = document.createElement("div");
+          div.className = "missed-item";
+
+          const correctLetter = letterMap[entry.correctIndex];
+          const correctText = q.options[entry.correctIndex];
+          const chosenLetter =
+            entry.selectedIndex != null ? letterMap[entry.selectedIndex] : "—";
+
+          div.innerHTML = `
+            <strong>${q.question}</strong>
+            <div>Your answer: ${entry.selectedIndex != null ? q.options[entry.selectedIndex] : "No answer selected"}</div>
+            <div>Correct answer: <span style="font-weight:600;">${correctText}</span></div>
+          `;
+          missedListEl.appendChild(div);
+        });
+      }
+    }
+
+    function handleNext() {
+      if (currentIndex < totalQuestions - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      userAnswers = [];
+      quizCardEl.style.display = "block";
+      resultScreenEl.style.display = "none";
+      renderQuestion();
+    }
+
+    submitBtn.addEventListener("click", handleSubmit);
+    nextBtn.addEventListener("click", handleNext);
+    restartBtn.addEventListener("click", restartQuiz);
+
+    // Initial render
+    renderQuestion();
+  </script>
+</body>
+</html>
+
+
+
